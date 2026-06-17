@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anime Press Customizer</title>
+    <!-- Ícones Lucide via CDN para manter o design original -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* =========================================
+           CSS PURO (Substituindo o Tailwind)
+           ========================================= */
+        :root {
+            --bg-body: #0f172a;
+            --bg-panel: #1e293b;
+            --bg-panel-hover: #334155;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #ec4899;
+            --primary-hover: #db2777;
+            --success: #10b981;
+            --danger: #ef4444;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Tipografia */
+        h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+        p { color: var(--text-muted); margin-bottom: 1.5rem; }
+
+        /* Grid de Layout Principal */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .app-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Paineis */
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Botões */
+        button {
+            background-color: var(--bg-panel-hover);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background-color: #475569;
+        }
+
+        button.primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+            color: white;
+            width: 100%;
+            justify-content: center;
+            font-size: 1.1rem;
+            padding: 1rem;
+        }
+
+        button.primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.icon-btn {
+            padding: 0.5rem;
+        }
+
+        button.active {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Inputs e Formulários */
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin: 1rem 0;
+        }
+
+        input[type="color"] {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Grid de opções (Shapes, Stickers) */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .option-card {
+            background-color: var(--bg-body);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-card:hover { border-color: var(--text-muted); }
+        .option-card.active { border-color: var(--primary); background-color: rgba(236, 72, 153, 0.1); }
+
+        /* Preview Canvas (Simulador Visual) */
+        .preview-container {
+            width: 100%;
+            aspect-ratio: 1/1;
+            background-color: var(--bg-body);
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .blueprint {
+            width: 250px;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+            background-color: #ff2a85;
+            transition: border-radius 0.3s ease;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            cursor: grab;
+        }
+
+        .blueprint.round { border-radius: 50%; }
+        .blueprint.square { border-radius: 12px; }
+        
+        .blueprint:active { cursor: grabbing; }
+
+        .blueprint-img {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform-origin: center;
+            pointer-events: none; /* Deixa o drag funcionar na div pai */
+        }
+
+        .blueprint-text {
+            position: absolute;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-family: 'Impact', sans-serif;
+            font-size: 32px;
+            text-transform: uppercase;
+            color: white;
+            text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .blueprint-sticker {
+            position: absolute;
+            font-size: 40px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Notificação (Toast) */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: bold;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.error { background-color: var(--danger); }
+
+        /* Carrinho */
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .flex-row { display: flex; gap: 1rem; align-items: center; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        
+        hr { border: 0; height: 1px; background: var(--border-color); margin: 1.5rem 0; }
+        
+        .upload-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        .upload-btn-wrapper input[type=file] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Cabeçalho -->
+        <header style="text-align: center; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 1rem;">
+                <i data-lucide="layers" style="width: 40px; height: 40px; color: var(--primary);"></i>
+            </div>
+            <h1>Anime Press Canada</h1>
+            <p>Crie seus Bottons, Ímãs e Chaveiros Personalizados</p>
+        </header>
+
+        <div class="app-grid">
+            <!-- COLUNA ESQUERDA: PREVIEW E CARRINHO -->
+            <div>
+                <div class="panel" style="position: sticky; top: 20px;">
+                    <h2>Preview 3D</h2>
+                    <p style="font-size: 0.875rem;">Arraste a imagem dentro do quadro para ajustar.</p>
+                    
+                    <div class="preview-container">
+                        <div id="blueprint" class="blueprint square">
+                            <img id="bp-img" class="blueprint-img" style="display: none;">
+                            <div id="bp-text" class="blueprint-text">K-K-TUA</div>
+                            <!-- Stickers serão injetados aqui -->
+                        </div>
+                    </div>
+
+                    <div class="flex-row" style="margin-bottom: 1rem;">
+                        <i data-lucide="zoom-in"></i>
+                        <input type="range" id="zoom-slider" min="0.5" max="3" step="0.1" value="1">
+                        <button class="icon-btn" id="btn-reset" title="Resetar Posição"><i data-lucide="rotate-ccw"></i></button>
+                    </div>
+
+                    <hr>
+                    
+                    <div class="flex-between" style="margin-bottom: 1rem;">
+                        <div>
+                            <span style="color: var(--text-muted)">Preço Unitário:</span>
+                            <h3 id="unit-cost">R$ 3,50</h3>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="color: var(--text-muted)">Total (Estimado):</span>
+                            <h2 id="total-cost" style="color: var(--primary)">R$ 35,00</h2>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Quantidade:</label>
+                        <input type="number" id="input-qty" value="10" min="1">
+                        <p style="font-size: 0.75rem; color: var(--success);">Desconto automático acima de 20 un!</p>
+                    </div>
+
+                    <button id="btn-add-cart" class="primary"><i data-lucide="shopping-cart"></i> Adicionar ao Carrinho</button>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: CONTROLES DE CUSTOMIZAÇÃO -->
+            <div>
+                <div class="panel">
+                    <!-- Navegação de Abas -->
+                    <div class="tabs">
+                        <button class="tab-btn active" data-target="tab-shape">1. Formato</button>
+                        <button class="tab-btn" data-target="tab-design">2. Design</button>
+                        <button class="tab-btn" data-target="tab-text">3. Texto</button>
+                        <button class="tab-btn" data-target="tab-stickers">4. Adesivos</button>
+                    </div>
+
+                    <!-- Aba 1: Formato -->
+                    <div id="tab-shape" class="tab-content active">
+                        <h3>Escolha o Formato</h3>
+                        <div class="options-grid" style="margin: 1rem 0;">
+                            <div class="option-card shape-opt active" data-val="square">
+                                <div style="width: 40px; height: 40px; background: #fff; border-radius: 8px; margin: 0 auto 10px;"></div>
+                                Quadrado
+                            </div>
+                            <div class="option-card shape-opt" data-val="round">
+                                <div style="width: 40px; height: 40px; background: #fff; border-radius: 50%; margin: 0 auto 10px;"></div>
+                                Redondo
+                            </div>
+                        </div>
+
+                        <h3>Tipo de Fundo</h3>
+                        <div class="options-grid" style="margin: 1rem 0;">
+                            <div class="option-card backing-opt" data-val="pin">Botton (Alfinete)</div>
+                            <div class="option-card backing-opt active" data-val="magnet">Ímã de Geladeira</div>
+                            <div class="option-card backing-opt" data-val="keychain">Chaveiro</div>
+                        </div>
+                    </div>
+
+                    <!-- Aba 2: Design -->
+                    <div id="tab-design" class="tab-content">
+                        <h3>Cor de Fundo</h3>
+                        <div class="input-group flex-row">
+                            <input type="color" id="bg-color-picker" value="#ff2a85">
+                            <span>Escolha a cor sólida da base</span>
+                        </div>
+                        
+                        <hr>
+
+                        <h3>Sua Arte (Upload)</h3>
+                        <p style="font-size: 0.875rem;">Faça upload do seu desenho ou foto.</p>
+                        <div class="upload-btn-wrapper">
+                            <button style="width: 100%; justify-content: center;"><i data-lucide="upload"></i> Escolher Imagem (JPG/PNG)</button>
+                            <input type="file" id="file-upload" accept="image/png, image/jpeg" />
+                        </div>
+                        <button id="btn-remove-img" style="width: 100%; margin-top: 10px; display: none; color: var(--danger);"><i data-lucide="trash-2"></i> Remover Imagem</button>
+                    </div>
+
+                    <!-- Aba 3: Texto -->
+                    <div id="tab-text" class="tab-content">
+                        <div class="input-group">
+                            <label>Texto no Botton</label>
+                            <input type="text" id="input-text" value="K-K-TUA" placeholder="Ex: NANI?!">
+                        </div>
+                        
+                        <div class="input-group flex-row">
+                            <input type="color" id="text-color-picker" value="#ffffff">
+                            <label style="margin: 0;">Cor do Texto</label>
+                        </div>
+
+                        <div class="input-group">
+                            <label>Posição Vertical</label>
+                            <input type="range" id="text-y-slider" min="-100" max="100" value="0">
+                        </div>
+                    </div>
+
+                    <!-- Aba 4: Adesivos -->
+                    <div id="tab-stickers" class="tab-content">
+                        <p>Adicione expressões e efeitos de anime (Máx. 6).</p>
+                        <div class="options-grid" id="stickers-grid">
+                            <!-- Gerado via JS -->
+                        </div>
+                        <button id="btn-clear-stickers" style="width: 100%; margin-top: 1rem;"><i data-lucide="x"></i> Limpar Adesivos</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção do Carrinho -->
+        <div class="panel" style="margin-top: 2rem;">
+            <div class="flex-between">
+                <h2>Seu Carrinho</h2>
+                <i data-lucide="shopping-cart"></i>
+            </div>
+            <div id="cart-container">
+                <p>Seu carrinho está vazio. Crie seu primeiro lote acima!</p>
+            </div>
+            <hr>
+            <div style="text-align: right;">
+                <button class="primary" style="width: auto;" onclick="alert('Pedido finalizado com sucesso! (Modo Demonstração)')">Finalizar Pedido</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Mensagem</div>
+
+    <!-- =========================================
+         JAVASCRIPT PURO (Lógica do App)
+         ========================================= -->
+    <script>
+        // Inicializar ícones
+        lucide.createIcons();
+
+        // ESTADO GLOBAL DO APP (Substitui os useStates do React)
+        const state = {
+            shape: 'square', // 'square' ou 'round'
+            backing: 'magnet', // 'pin', 'magnet', 'keychain'
+            quantity: 10,
+            bgColor: '#ff2a85',
+            uploadedImage: null,
+            imgScale: 1,
+            imgX: 0,
+            imgY: 0,
+            text: 'K-K-TUA',
+            textColor: '#ffffff',
+            textY: 0,
+            stickers: [],
+            cart: []
+        };
+
+        const PRESET_STICKERS = [
+            { id: 'blush', emoji: '😳', label: 'Blush' },
+            { id: 'anger', emoji: '💢', label: 'Raiva' },
+            { id: 'sparkle', emoji: '✨', label: 'Brilho' },
+            { id: 'sweat', emoji: '💦', label: 'Suor' },
+            { id: 'fire', emoji: '🔥', label: 'Aura' },
+            { id: 'star-eyes', emoji: '🤩', label: 'Estrelas' }
+        ];
+
+        // ELEMENTOS DOM
+        const blueprint = document.getElementById('blueprint');
+        const bpImg = document.getElementById('bp-img');
+        const bpText = document.getElementById('bp-text');
+        
+        // FUNÇÕES UTILITÁRIAS
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast show ${isError ? 'error' : ''}`;
+            setTimeout(() => toast.className = 'toast', 3000);
+        }
+
+        // RENDERIZAÇÃO VISUAL (Atualiza o CSS e HTML do Preview baseado no state)
+        function renderPreview() {
+            // Formato e Fundo
+            blueprint.className = `blueprint ${state.shape}`;
+            blueprint.style.backgroundColor = state.bgColor;
+
+            // Imagem
+            if (state.uploadedImage) {
+                bpImg.style.display = 'block';
+                bpImg.src = state.uploadedImage;
+                bpImg.style.transform = `translate(-50%, -50%) translate(${state.imgX}px, ${state.imgY}px) scale(${state.imgScale})`;
+            } else {
+                bpImg.style.display = 'none';
+            }
+
+            // Texto
+            bpText.textContent = state.text;
+            bpText.style.color = state.textColor;
+            bpText.style.top = `calc(50% + ${state.textY}px - 18px)`; // -18px para centralizar
+
+            // Stickers
+            // Remove os antigos (que não são texto nem imagem)
+            Array.from(blueprint.children).forEach(child => {
+                if(child.classList.contains('blueprint-sticker')) {
+                    child.remove();
+                }
+            });
+            // Adiciona os atuais
+            state.stickers.forEach(stk => {
+                const div = document.createElement('div');
+                div.className = 'blueprint-sticker';
+                div.textContent = stk.emoji;
+                div.style.left = `calc(50% + ${stk.x}%)`;
+                div.style.top = `calc(50% + ${stk.y}%)`;
+                blueprint.appendChild(div);
+            });
+        }
+
+        // PRECIFICAÇÃO
+        function updatePricing() {
+            let basePrice = 3.20; // Preço base 50mm
+            
+            if (state.backing === 'magnet') basePrice += 0.50;
+            if (state.backing === 'keychain') basePrice += 0.80;
+
+            // Descontos de Atacado
+            if (state.quantity >= 100) basePrice *= 0.65;
+            else if (state.quantity >= 50) basePrice *= 0.75;
+            else if (state.quantity >= 20) basePrice *= 0.85;
+
+            const unitCost = basePrice;
+            const total = unitCost * state.quantity;
+
+            document.getElementById('unit-cost').textContent = `R$ ${unitCost.toFixed(2).replace('.', ',')}`;
+            document.getElementById('total-cost').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        }
+
+        // =========================================
+        // LISTENERS (Eventos de Clique e Teclado)
+        // =========================================
+
+        // Sistema de Abas
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                document.getElementById(e.target.dataset.target).classList.add('active');
+            });
+        });
+
+        // Seleção de Formato e Fundo
+        document.querySelectorAll('.shape-opt').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.shape-opt').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.shape = btn.dataset.val;
+                renderPreview();
+            });
+        });
+
+        document.querySelectorAll('.backing-opt').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.backing-opt').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.backing = btn.dataset.val;
+                updatePricing();
+            });
+        });
+
+        // Design: Cor e Upload
+        document.getElementById('bg-color-picker').addEventListener('input', (e) => {
+            state.bgColor = e.target.value;
+            renderPreview();
+        });
+
+        document.getElementById('file-upload').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    state.uploadedImage = event.target.result;
+                    state.imgX = 0; state.imgY = 0; state.imgScale = 1; // Reseta posição
+                    document.getElementById('zoom-slider').value = 1;
+                    document.getElementById('btn-remove-img').style.display = 'block';
+                    renderPreview();
+                    showToast('Imagem carregada com sucesso!');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        document.getElementById('btn-remove-img').addEventListener('click', () => {
+            state.uploadedImage = null;
+            document.getElementById('file-upload').value = '';
+            document.getElementById('btn-remove-img').style.display = 'none';
+            renderPreview();
+        });
+
+        // Controles de Imagem (Zoom e Drag)
+        document.getElementById('zoom-slider').addEventListener('input', (e) => {
+            state.imgScale = parseFloat(e.target.value);
+            renderPreview();
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            state.imgX = 0; state.imgY = 0; state.imgScale = 1;
+            document.getElementById('zoom-slider').value = 1;
+            renderPreview();
+        });
+
+        // Lógica de Arrastar a Imagem (Drag and Drop nativo JS)
+        let isDragging = false;
+        let startX, startY;
+
+        blueprint.addEventListener('mousedown', (e) => {
+            if(!state.uploadedImage) return;
+            isDragging = true;
+            startX = e.clientX - state.imgX;
+            startY = e.clientY - state.imgY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            state.imgX = e.clientX - startX;
+            state.imgY = e.clientY - startY;
+            renderPreview();
+        });
+
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        // Texto
+        document.getElementById('input-text').addEventListener('input', (e) => {
+            state.text = e.target.value;
+            renderPreview();
+        });
+        document.getElementById('text-color-picker').addEventListener('input', (e) => {
+            state.textColor = e.target.value;
+            renderPreview();
+        });
+        document.getElementById('text-y-slider').addEventListener('input', (e) => {
+            state.textY = parseInt(e.target.value);
+            renderPreview();
+        });
+
+        // Adesivos (Gerar botões e adicionar)
+        const grid = document.getElementById('stickers-grid');
+        PRESET_STICKERS.forEach(stk => {
+            const btn = document.createElement('div');
+            btn.className = 'option-card';
+            btn.innerHTML = `<div style="font-size: 24px;">${stk.emoji}</div>${stk.label}`;
+            btn.addEventListener('click', () => {
+                if (state.stickers.length >= 6) {
+                    showToast('Máximo de 6 adesivos atingido!', true);
+                    return;
+                }
+                state.stickers.push({
+                    id: Date.now(),
+                    emoji: stk.emoji,
+                    x: (Math.random() - 0.5) * 60, // Posição X aleatória
+                    y: (Math.random() - 0.5) * 60  // Posição Y aleatória
+                });
+                renderPreview();
+            });
+            grid.appendChild(btn);
+        });
+
+        document.getElementById('btn-clear-stickers').addEventListener('click', () => {
+            state.stickers = [];
+            renderPreview();
+        });
+
+        // Quantidade e Carrinho
+        document.getElementById('input-qty').addEventListener('input', (e) => {
+            state.quantity = parseInt(e.target.value) || 1;
+            updatePricing();
+        });
+
+        document.getElementById('btn-add-cart').addEventListener('click', () => {
+            const newItem = {
+                id: Date.now(),
+                desc: `Lote de ${state.quantity}x ${state.shape === 'square' ? 'Quadrado' : 'Redondo'} (${state.backing})`,
+                price: document.getElementById('total-cost').textContent
+            };
+            state.cart.push(newItem);
+            showToast('Lote adicionado ao carrinho!');
+            renderCart();
+        });
+
+        function renderCart() {
+            const container = document.getElementById('cart-container');
+            if (state.cart.length === 0) {
+                container.innerHTML = '<p>Seu carrinho está vazio.</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            state.cart.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${item.desc}</strong><br>
+                        <span style="color: var(--primary)">${item.price}</span>
+                    </div>
+                    <button class="icon-btn" style="color: var(--danger)" onclick="removeFromCart(${item.id})">
+                        <i data-lucide="trash-2"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            lucide.createIcons(); // Recarrega os ícones nos novos elementos
+        }
+
+        // Tornar global para o HTML chamar no onClick
+        window.removeFromCart = function(id) {
+            state.cart = state.cart.filter(item => item.id !== id);
+            renderCart();
+            showToast('Item removido do carrinho.');
+        }
+
+        // Inicialização
+        renderPreview();
+        updatePricing();
+
+    </script>
+</body>
+</html>
